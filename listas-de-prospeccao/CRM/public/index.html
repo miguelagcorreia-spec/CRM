@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CRM Prospecção Advogados</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <link rel="stylesheet" href="app.css">
+</head>
+<body>
+    <div class="app-container">
+        <!-- Sidebar / Header Area -->
+        <header class="main-header">
+            <div class="logo-area">
+                <div class="logo-icon" id="logo-icon-container"><i data-lucide="shield-check"></i></div>
+                <div>
+                    <h1 id="app-title">CRM Prospecção</h1>
+                    <p class="subtitle" id="app-subtitle">Gestor de Leads</p>
+                </div>
+            </div>
+            
+            <!-- Collapsible Niche Selector Dropdown -->
+            <div class="niche-selector-dropdown" id="niche-dropdown">
+                <button class="niche-dropdown-trigger" id="niche-dropdown-trigger">
+                    <div class="trigger-left">
+                        <span id="active-niche-icon"><i data-lucide="scale"></i></span>
+                        <span id="active-niche-name">Advocacia</span>
+                    </div>
+                    <i data-lucide="chevron-down" class="chevron-icon"></i>
+                </button>
+                <div class="niche-dropdown-menu" id="niche-dropdown-menu">
+                    <button class="niche-option active" data-niche="advocacia">
+                        <i data-lucide="scale"></i>
+                        <span>Advocacia</span>
+                    </button>
+                    <button class="niche-option" data-niche="psicologas">
+                        <i data-lucide="brain"></i>
+                        <span>Psicólogas</span>
+                    </button>
+                    <button class="niche-option" data-niche="desentupidoras">
+                        <i data-lucide="droplet"></i>
+                        <span>Desentupidoras</span>
+                    </button>
+                    <button class="niche-option" data-niche="nutricionistas">
+                        <i data-lucide="apple"></i>
+                        <span>Nutricionistas</span>
+                    </button>
+                    <button class="niche-option" data-niche="esquadrias">
+                        <i data-lucide="hammer"></i>
+                        <span>Esquadrias</span>
+                    </button>
+                    <button class="niche-option" data-niche="petshop">
+                        <i data-lucide="dog"></i>
+                        <span>Petshops</span>
+                    </button>
+                </div>
+            </div>
+            
+            <!-- CRM Statistics -->
+            <div class="stats-panel">
+                <div class="stat-card">
+                    <span class="stat-label">Total Leads</span>
+                    <span class="stat-value" id="stat-total">0</span>
+                </div>
+                <div class="stat-card prospected">
+                    <span class="stat-label">Prospectados</span>
+                    <span class="stat-value" id="stat-prospected">0</span>
+                </div>
+                <div class="stat-card pending">
+                    <span class="stat-label">Pendentes</span>
+                    <span class="stat-value" id="stat-pending">0</span>
+                </div>
+                <div class="stat-card high-priority">
+                    <span class="stat-label">Prioridade Alta</span>
+                    <span class="stat-value" id="stat-high">0</span>
+                </div>
+                <div class="stat-card followup-pending">
+                    <span class="stat-label">F-ups Pendentes</span>
+                    <span class="stat-value" id="stat-followup">0</span>
+                </div>
+            </div>
+        </header>
+
+        <!-- Search & Filters -->
+        <section class="filters-section">
+            <div class="search-box-row">
+                <div class="search-box">
+                    <i data-lucide="search"></i>
+                    <input type="text" id="search-input" placeholder="Buscar por nome, cidade, site ou especialidade...">
+                </div>
+                <div class="view-toggle-group">
+                    <button id="btn-view-table" class="btn btn-secondary active" title="Visualização em Tabela">
+                        <i data-lucide="table"></i> Tabela
+                    </button>
+                    <button id="btn-view-kanban" class="btn btn-secondary" title="Visualização em Kanban">
+                        <i data-lucide="kanban"></i> Kanban
+                    </button>
+                </div>
+            </div>
+            <div class="filters-group">
+                <div class="select-wrapper">
+                    <select id="filter-status">
+                        <option value="all">Todos os Status</option>
+                        <option value="pending">Pendente (Não Prospectado)</option>
+                        <option value="prospected">Prospectado</option>
+                    </select>
+                </div>
+                <div class="select-wrapper">
+                    <select id="filter-priority">
+                        <option value="all">Todas as Prioridades</option>
+                        <option value="🔴 ALTA">🔴 Alta Prioridade</option>
+                        <option value="🟡 Média">🟡 Média Prioridade</option>
+                        <option value="🟢 Baixa">🟢 Baixa Prioridade</option>
+                    </select>
+                </div>
+                <div class="select-wrapper">
+                    <select id="filter-presence">
+                        <option value="all">Presença Digital (Todas)</option>
+                        <option value="Sem site">Sem site</option>
+                        <option value="Site próprio">Com site próprio</option>
+                    </select>
+                </div>
+                <button id="btn-import-list" class="btn btn-secondary">
+                    <i data-lucide="upload"></i> Importar Lista
+                </button>
+                <input type="file" id="file-uploader" accept=".csv, .xlsx" style="display: none;">
+                <button id="btn-save-all" class="btn btn-primary">
+                    <i data-lucide="save"></i> Salvar Planilha
+                </button>
+            </div>
+        </section>
+
+        <!-- Main Workspace -->
+        <main class="main-workspace">
+            <!-- Table View -->
+            <div class="table-container" id="crm-table-view">
+                <table class="crm-table">
+                    <thead>
+                        <tr>
+                            <th style="width: 50px;">Status</th>
+                            <th id="th-company">Empresa / Escritório</th>
+                            <th>Contato</th>
+                            <th>Cidade</th>
+                            <th>Google Maps</th>
+                            <th>Prioridade</th>
+                            <th>Observações</th>
+                            <th>Ações</th>
+                        </tr>
+                    </thead>
+                    <tbody id="crm-table-body">
+                        <!-- Dynamic content loaded via app.js -->
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Kanban View -->
+            <div class="kanban-container" id="crm-kanban-view" style="display: none;">
+                <div class="kanban-board">
+                    <div class="kanban-column" id="col-pending" ondragover="allowDrop(event)" ondrop="dropLead(event, 'Não')">
+                        <div class="kanban-column-header">
+                            <div class="header-left">
+                                <span class="dot dot-pending"></span>
+                                <h3>Pendentes</h3>
+                            </div>
+                            <span class="column-count" id="count-pending">0</span>
+                        </div>
+                        <div class="kanban-cards" id="cards-pending"></div>
+                    </div>
+                    
+                    <div class="kanban-column" id="col-connection" ondragover="allowDrop(event)" ondrop="dropLead(event, 'Conexão')">
+                        <div class="kanban-column-header">
+                            <div class="header-left">
+                                <span class="dot dot-connection"></span>
+                                <h3>Conexão</h3>
+                            </div>
+                            <span class="column-count" id="count-connection">0</span>
+                        </div>
+                        <div class="kanban-cards" id="cards-connection"></div>
+                    </div>
+                    
+                    <div class="kanban-column" id="col-followup" ondragover="allowDrop(event)" ondrop="dropLead(event, 'Follow-up')">
+                        <div class="kanban-column-header">
+                            <div class="header-left">
+                                <span class="dot dot-followup"></span>
+                                <h3>Follow-up</h3>
+                            </div>
+                            <span class="column-count" id="count-followup">0</span>
+                        </div>
+                        <div class="kanban-cards" id="cards-followup"></div>
+                    </div>
+
+                    <div class="kanban-column" id="col-prospected" ondragover="allowDrop(event)" ondrop="dropLead(event, 'Sim')">
+                        <div class="kanban-column-header">
+                            <div class="header-left">
+                                <span class="dot dot-prospected"></span>
+                                <h3>Prospectados</h3>
+                            </div>
+                            <span class="column-count" id="count-prospected">0</span>
+                        </div>
+                        <div class="kanban-cards" id="cards-prospected"></div>
+                    </div>
+
+                    <div class="kanban-column" id="col-lost" ondragover="allowDrop(event)" ondrop="dropLead(event, 'Perdido')">
+                        <div class="kanban-column-header">
+                            <div class="header-left">
+                                <span class="dot dot-lost"></span>
+                                <h3>Perdidos</h3>
+                            </div>
+                            <span class="column-count" id="count-lost">0</span>
+                        </div>
+                        <div class="kanban-cards" id="cards-lost"></div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Details/Edit Modal -->
+    <div id="details-modal" class="modal">
+        <div class="modal-content glassmorphism">
+            <div class="modal-header">
+                <h2 id="modal-title">Detalhes do Lead</h2>
+                <button class="close-btn" id="modal-close-btn">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="modal-grid">
+                    <div class="lead-info-card">
+                        <h3>Informações Gerais</h3>
+                        <div class="info-group">
+                            <label>Nome</label>
+                            <p id="info-name">-</p>
+                        </div>
+                        <div class="info-group">
+                            <label>Cidade & Endereço</label>
+                            <p id="info-address">-</p>
+                        </div>
+                        <div class="info-group">
+                            <label>Segmento / Negócio</label>
+                            <p id="info-segment">-</p>
+                        </div>
+                        <div class="info-group">
+                            <label>Google Rating</label>
+                            <p id="info-google">-</p>
+                        </div>
+                        <div class="info-group">
+                            <label>Site & Presença Digital</label>
+                            <p id="info-site">-</p>
+                        </div>
+                    </div>
+
+                    <div class="lead-prospect-card">
+                        <h3>Controle de Prospecção</h3>
+                        <div class="form-group">
+                            <label for="prospect-status">Status da Prospecção</label>
+                            <div class="select-wrapper">
+                                <select id="prospect-status">
+                                    <option value="Não">Pendente</option>
+                                    <option value="Conexão">Conexão</option>
+                                    <option value="Follow-up">Follow-up</option>
+                                    <option value="Sim">Prospectado</option>
+                                    <option value="Perdido">Perdido</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <div style="display: flex; gap: 1rem; align-items: flex-end;">
+                                <div style="flex: 1; display: flex; flex-direction: column; gap: 0.5rem;">
+                                    <label for="prospect-followup">Próximo Contato (Follow-up)</label>
+                                    <input type="date" id="prospect-followup" style="width: 100%;">
+                                </div>
+                                <div style="margin-bottom: 0.6rem;">
+                                    <label class="checkbox-label" style="display: inline-flex; align-items: center; gap: 0.4rem; font-size: 0.82rem; color: var(--text-secondary); cursor: pointer;">
+                                        <input type="checkbox" id="prospect-followup-done" style="width: 16px; height: 16px; accent-color: var(--color-success);">
+                                        <span>F-up Concluído</span>
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label>Tags do Lead</label>
+                            <div class="tags-manager" style="background-color: var(--bg-primary); border: 1px solid var(--border-color); border-radius: 8px; padding: 0.5rem;">
+                                <div id="modal-tags-list" style="display: flex; flex-wrap: wrap; gap: 0.25rem; margin-bottom: 0.5rem;"></div>
+                                <div style="display: flex; gap: 0.5rem;">
+                                    <input type="text" id="new-tag-input" placeholder="Adicionar tag..." style="flex: 1; padding: 0.35rem 0.5rem; font-size: 0.8rem; background: rgba(255,255,255,0.02); border: 1px solid var(--border-color); border-radius: 6px; color: var(--text-primary);">
+                                    <button type="button" class="btn btn-secondary" id="btn-add-tag" style="padding: 0.35rem 0.75rem; font-size: 0.8rem;">+</button>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label for="prospect-notes">Observações da Prospecção</label>
+                            <textarea id="prospect-notes" rows="4" placeholder="Descreva como foi a abordagem, dia, hora, etc."></textarea>
+                        </div>
+                        <div class="form-group">
+                            <label for="prospect-objections">Objeções Identificadas</label>
+                            <textarea id="prospect-objections" rows="3" placeholder="Insira quaisquer objeções ou motivos da recusa/sucesso."></textarea>
+                        </div>
+                        
+                        <div class="info-group pitch-suggestion">
+                            <label>Sugestão de Mensagem / Gancho</label>
+                            <div class="pitch-box">
+                                <p id="info-pitch">-</p>
+                                <button class="btn btn-secondary btn-copy" id="btn-copy-pitch">
+                                    <i data-lucide="copy"></i> Copiar
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" id="modal-cancel-btn">Cancelar</button>
+                <button class="btn btn-primary" id="modal-save-btn">Aplicar Alterações</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Notification Toast -->
+    <div id="toast" class="toast">Alterações salvas com sucesso!</div>
+
+    <script src="app.js"></script>
+</body>
+</html>
